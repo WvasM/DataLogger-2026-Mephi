@@ -49,6 +49,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_SOURCE_DIR}/Core/App/multi_button/button.c
     ${CMAKE_SOURCE_DIR}/Core/App/geiger/geiger.c
     ${CMAKE_SOURCE_DIR}/Core/App/rtc/rtc.c
+    ${CMAKE_SOURCE_DIR}/Core/App/usb_log/usb_log.c
     ${CMAKE_SOURCE_DIR}/Drivers/lwbtn/lwbtn.c
     
     # --- Драйвер ST7735 (LCD) ---

@@ -1,6 +1,7 @@
 #include "app/button.h"
 #include "app/geiger.h"
 #include "app/rtc.h"
+#include "app/usb_log.h"
 #include "ds18b20.h" //драйвер датчика температуры
 #include "main.h"
 #include "lcd.h"   // Драйвер ST7735
@@ -134,7 +135,8 @@ void super_loop(void) {
             g_cps  = Geiger_GetCPS();
             g_cpm  = Geiger_GetCPM();
             g_usvh = Geiger_GetUSVH();
-            (void)g_cps;
+            UsbLog_Send(Time_GetElapsedMs(), g_cps, g_cpm, g_usvh,
+                        current_temperature, rawCounter);
         }
 
         int8_t steps = encoder_steps();
