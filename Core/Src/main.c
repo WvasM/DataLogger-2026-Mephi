@@ -102,7 +102,7 @@ int main(void)
   MX_TIM1_Init();
   /* USER CODE BEGIN 2 */
   HAL_TIM_Encoder_Start(&htim3, TIM_CHANNEL_ALL);
-  DS18B20_Init(&htim1);       // TIM1 = 1 МГц, драйвер сам запускает таймер
+  DS18B20_Init(&htim1);       // Связываем датчик с таймером
   /* USER CODE END 2 */
 
   /* Infinite loop */

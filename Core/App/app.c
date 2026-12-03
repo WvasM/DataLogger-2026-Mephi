@@ -9,12 +9,6 @@
 
 float current_temperature = 0.0f; //глобальная переменная для датчика температуры
 
-/* ---------------- Меню ----------------
- * Экраны листаются поворотом энкодера. Добавить экран: новый пункт в enum,
- * название в screen_titles и case в draw_screen(). */
-
-/* Сколько отсчётов TIM3 на один щелчок энкодера. Если экран переключается
- * через щелчок или по два раза за щелчок — поменять на 2 или 4. */
 #define ENC_COUNTS_PER_STEP 4
 
 typedef enum {
@@ -30,24 +24,21 @@ static const char *screen_titles[SCREEN_COUNT] = {
     "System",
 };
 
-/* Область внутри рамки, которую рисует main.c: UG_DrawFrame(5, 30, 155, 120) */
 #define AREA_X1 6
 #define AREA_Y1 31
 #define AREA_X2 154
 #define AREA_Y2 119
 
-/* Данные, которые показывают экраны */
 static uint32_t g_cps  = 0;
 static float    g_cpm  = 0;
 static float    g_usvh = 0;
 
-/* Шаги энкодера с прошлого вызова: +1 / -1 за щелчок */
 static int8_t encoder_steps(void) {
     static uint16_t last = 0;
     static int16_t acc = 0;
     static uint8_t initialized = 0;
 
-    uint16_t now = (uint16_t)rawCounter;   // TIM3 16-битный, разность через int16 переживает переполнение
+    uint16_t now = (uint16_t)rawCounter;
     if (!initialized) { last = now; initialized = 1; return 0; }
 
     acc += (int16_t)(uint16_t)(now - last);
@@ -59,7 +50,6 @@ static int8_t encoder_steps(void) {
     return steps;
 }
 
-/* printf с nano.specs не умеет %f, поэтому дробные числа печатаем через целые */
 static void format_temperature(char *buf, size_t size, float t) {
     if (t <= DS18B20_ERROR_TEMP) {
         snprintf(buf, size, " --.-");
@@ -77,7 +67,6 @@ static void draw_header(screen_t s) {
     LCD_PutStr(10, 35, buf, FONT_8X12, C_YELLOW, C_BLACK);
 }
 
-/* Строки фиксированной ширины, чтобы новое значение затирало старое */
 static void draw_screen(screen_t s) {
     char buf[24];
 
@@ -105,7 +94,7 @@ static void draw_screen(screen_t s) {
     case SCREEN_SYSTEM: {
         char time_buf[TIME_FMT_BUF_SIZE];
         Time_Format(Time_GetElapsedMs(), time_buf);
-        time_buf[8] = '\0';                       // "hh:mm:ss" без миллисекунд
+        time_buf[8] = '\0';
         LCD_PutStr(10, 52, time_buf, FONT_16X26, C_WHITE, C_BLACK);
         LCD_PutStr(10, 82, "uptime", FONT_8X12, C_WHITE, C_BLACK);
         snprintf(buf, sizeof buf, "enc:%5lu", (unsigned long)rawCounter);
@@ -118,7 +107,7 @@ static void draw_screen(screen_t s) {
 }
 
 static void show_screen(screen_t s) {
-    UG_FillFrame(AREA_X1, AREA_Y1, AREA_X2, AREA_Y2, C_BLACK);   // очистить старый экран
+    UG_FillFrame(AREA_X1, AREA_Y1, AREA_X2, AREA_Y2, C_BLACK);
     draw_header(s);
     draw_screen(s);
 }
@@ -137,18 +126,17 @@ void super_loop(void) {
 
         rawCounterProcess();
 
-        DS18B20_Process();                             // неблокирующий опрос датчика
+        DS18B20_Process();
         current_temperature = DS18B20_GetTemperature();
 
         if (HAL_GetTick() - last_1s >= 1000) {
             last_1s = HAL_GetTick();
-            g_cps  = Geiger_GetCPS();                  // забирает и обнуляет счётчик
+            g_cps  = Geiger_GetCPS();
             g_cpm  = Geiger_GetCPM();
             g_usvh = Geiger_GetUSVH();
             (void)g_cps;
         }
 
-        /* Переключение экранов энкодером (по кругу в обе стороны) */
         int8_t steps = encoder_steps();
         if (steps != 0) {
             int32_t next = ((int32_t)screen + steps) % SCREEN_COUNT;
@@ -158,7 +146,6 @@ void super_loop(void) {
             last = HAL_GetTick();
         }
 
-        /* Обновление значений текущего экрана */
         if (HAL_GetTick() - last >= 100) {
             last = HAL_GetTick();
             draw_screen(screen);
