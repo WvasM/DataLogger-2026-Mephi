@@ -1,13 +1,17 @@
 #include "app/button.h"
 #include "app/geiger.h"
+#include "app/mq8.h"
 #include "app/rtc.h"
 #include "ds18b20.h" //драйвер датчика температуры
 #include "main.h"
 #include "lcd.h"   // Драйвер ST7735
 #include "ugui.h"
+#include "app/sd.h"
 #include <stdio.h>
 
 float current_temperature = 0.0f; //глобальная переменная для датчика температуры
+
+uint16_t current_gas = 0;         // сырое значение ацп с mq-8
 
 /* printf с nano.specs не умеет %f, поэтому дробные числа печатаем через целые */
 static void format_temperature(char *buf, size_t size, float t) {
@@ -34,6 +38,8 @@ void super_loop(void) {
     Time_Init();
     Geiger_Init();
 
+    SD_MountAndOpen();
+
     while (1) {
         Time_Update();
 
@@ -44,6 +50,7 @@ void super_loop(void) {
 
         if (HAL_GetTick() - last_1s >= 1000) {
             last_1s = HAL_GetTick();
+            MQ8_ReadRaw(&current_gas);
             cps = Geiger_GetCPS();                     // забирает и обнуляет счётчик
             cpm = Geiger_GetCPM();
             usvh = Geiger_GetUSVH();
@@ -59,6 +66,13 @@ void super_loop(void) {
             snprintf(buf, sizeof buf, "uSv/h:%3lu.%02lu",
                      (unsigned long)(u100 / 100), (unsigned long)(u100 % 100));
             LCD_PutStr(10, 92, buf, FONT_8X12, C_WHITE, C_BLACK);
+
+            Time_Format(Time_GetElapsedMs(), time_buf);
+            snprintf(buf, sizeof buf, "t:%s", time_buf);
+            LCD_PutStr(10, 106, buf, FONT_8X12, C_WHITE, C_BLACK);
+
+            SD_LogValues(time_buf, current_temperature, current_gas,
+                         cpm, usvh, rawCounter);
         }
 
         if (HAL_GetTick() - last >= 100) {

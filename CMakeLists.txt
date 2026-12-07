@@ -46,6 +46,8 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_SOURCE_DIR}/Core/App/app.c
+    ${CMAKE_SOURCE_DIR}/Core/App/sd/sd.c
+    ${CMAKE_SOURCE_DIR}/Core/App/mq8/mq8.c
     ${CMAKE_SOURCE_DIR}/Core/App/multi_button/button.c
     ${CMAKE_SOURCE_DIR}/Core/App/geiger/geiger.c
     ${CMAKE_SOURCE_DIR}/Core/App/rtc/rtc.c
